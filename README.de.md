@@ -15,7 +15,11 @@ Ein Gestenbuch für WoW Retail 12.1.5 und WoW Forever 1.60.1. Die Oberfläche fo
 
 ## Installation
 
-Den Ordner `Emoter` nach `_retail_/Interface/AddOns/` und/oder `_forever_/Interface/AddOns/` kopieren. Die Datei `Emoter.toc` liegt direkt im Ordner `Emoter`. Der Ordnername und der Alias `/emoter` bleiben für bestehende Installationen erhalten.
+Das Retail- oder Forever-ZIP im jeweiligen Ordner `Interface/AddOns/` entpacken. Im ZIP liegt `TavernSigns/TavernSigns.toc`.
+
+### Umstieg von 1.2.0
+
+WoW zuerst beenden. Um Favoriten und Schnellplätze zu übernehmen, kopiere `Emoter.lua` im Ordner `WTF/Account/<Account>/SavedVariables/` des Clients nach `TavernSigns.lua`. Falls `TavernSigns.lua` schon existiert, behalte diese Datei. Verschiebe den alten Ordner `Interface/AddOns/Emoter` vor dem Entpacken aus `AddOns`.
 
 ## Blizzard-Quellen
 

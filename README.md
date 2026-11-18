@@ -6,7 +6,11 @@ Tavern Signs is an emote journal for World of Warcraft Retail and WoW Forever. T
 
 ## Install
 
-Copy the `Emoter` folder into `_retail_/Interface/AddOns/`, `_forever_/Interface/AddOns/`, or both. Keep the folder name `Emoter` so WoW can load the addon's manifest and any saved settings from earlier versions.
+Extract the Retail or Forever ZIP into the corresponding `Interface/AddOns/` folder. The ZIP contains `TavernSigns/TavernSigns.toc`.
+
+### Upgrading from 1.2.0
+
+Exit WoW first. If you want to carry over your settings, copy `Emoter.lua` to `TavernSigns.lua` in the client's `WTF/Account/<account>/SavedVariables/` folder. Keep your existing `TavernSigns.lua` if one is already present. Move the old `Interface/AddOns/Emoter` folder outside `AddOns` before installing the new ZIP.
 
 ## Use
 
