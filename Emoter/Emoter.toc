@@ -1,0 +1,10 @@
+## Interface: 120105, 16001
+## Title: Tavern Signs
+## Notes: A field journal for social gestures, favorites and quick emotes.
+## Notes-deDE: Ein Gestenbuch mit Vorschau, Favoriten und Schnellplätzen.
+## Version: 1.2.0
+## SavedVariables: EmoterDB
+
+EmoteData.lua
+Catalog.lua
+Journal.lua

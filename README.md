@@ -1,0 +1,23 @@
+# Tavern Signs
+
+Tavern Signs is an emote journal for World of Warcraft Retail and WoW Forever. The interface uses the game client language for English and German. Slash commands and aliases come from the client.
+
+[Deutsche Anleitung](README.de.md)
+
+## Install
+
+Copy the `Emoter` folder into `_retail_/Interface/AddOns/`, `_forever_/Interface/AddOns/`, or both. Keep the folder name `Emoter` so WoW can load the addon's manifest and any saved settings from earlier versions.
+
+## Use
+
+- Open the journal with `/tavernsigns` or left-click the minimap button. `/emoter` still works.
+- Browse favorites and suggestions for your current target. Search by local command, alias, or English emote token. Use the **Animations** and **Text emotes** tabs to filter the alphabetical list.
+- Select a gesture to read an example or play its animation on a local 3D model. Scroll over the model to zoom. **Perform emote** uses the current target when the gesture supports one.
+- Right-click the minimap button or enter `/tavernsigns bar` to toggle the hotbar. Drag an emote from the journal onto one of its eight slots, or onto a quick slot in the journal. Both views share their assignments. Use the grip on the left to move the hotbar.
+- Left-click a slot to perform the gesture. Right-click a slot in the journal to assign your selection. Shift-right-click clears it. Bind keys under **Keybindings > AddOns > Tavern Signs**.
+
+## Client data
+
+The catalog reads the same native tokens and localized aliases as Blizzard's chat parser. [Retail chat parser](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua) · [Forever chat parser](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua)
+
+Animation data is based on the respective client builds. [EmotesText](https://wago.tools/db2/EmotesText) · [Emotes](https://wago.tools/db2/Emotes)

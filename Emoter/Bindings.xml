@@ -1,0 +1,29 @@
+<Bindings>
+    <Binding name="EMOTER_JOURNAL" header="EMOTER" category="ADDONS">
+        Emoter_Toggle()
+    </Binding>
+    <Binding name="EMOTER_SLOT1" category="ADDONS">
+        Emoter_PlaySlot(1)
+    </Binding>
+    <Binding name="EMOTER_SLOT2" category="ADDONS">
+        Emoter_PlaySlot(2)
+    </Binding>
+    <Binding name="EMOTER_SLOT3" category="ADDONS">
+        Emoter_PlaySlot(3)
+    </Binding>
+    <Binding name="EMOTER_SLOT4" category="ADDONS">
+        Emoter_PlaySlot(4)
+    </Binding>
+    <Binding name="EMOTER_SLOT5" category="ADDONS">
+        Emoter_PlaySlot(5)
+    </Binding>
+    <Binding name="EMOTER_SLOT6" category="ADDONS">
+        Emoter_PlaySlot(6)
+    </Binding>
+    <Binding name="EMOTER_SLOT7" category="ADDONS">
+        Emoter_PlaySlot(7)
+    </Binding>
+    <Binding name="EMOTER_SLOT8" category="ADDONS">
+        Emoter_PlaySlot(8)
+    </Binding>
+</Bindings>
