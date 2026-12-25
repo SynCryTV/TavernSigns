@@ -12,40 +12,76 @@ local PAGE_SIZE = 11
 local JOURNAL_WIDTH, JOURNAL_HEIGHT = 764, 686
 local BODY_HEIGHT = 486
 local DEFAULT_CAMERA_DISTANCE = 1.30
-local gold = {0.95, 0.76, 0.44}
-local ivory = {0.96, 0.88, 0.74}
-local muted = {0.68, 0.60, 0.51}
+local gold = {0.91, 0.76, 0.51}
+local ivory = {0.91, 0.88, 0.83}
+local muted = {0.74, 0.70, 0.65}
+local art = "Interface\\AddOns\\TavernSigns\\Art\\"
+local solid = "Interface\\Buttons\\WHITE8X8"
+local backdrop = {
+    bgFile = solid, edgeFile = solid, edgeSize = 1,
+    insets = { left = 1, right = 1, top = 1, bottom = 1 },
+}
+local locale = GetLocale()
+local useFonts = not ({koKR=true, zhCN=true, zhTW=true, ruRU=true})[locale]
 local icons = {}
 for _, category in ipairs(addon.groups) do
     icons[category.id] = "Interface\\Icons\\" .. category.icon
 end
 
-local function label(parent, font, value, color)
+local function bookFont(region, size, serif)
+    if useFonts then
+        region:SetFont(art .. (serif and "AlegreyaSC-Bold.ttf" or "Lato-Bold.ttf"), size, "")
+    end
+    region:SetShadowColor(.018, .013, .02, .75)
+    region:SetShadowOffset(1, -1)
+end
+
+local function label(parent, font, value, color, size, serif)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
+    bookFont(text, size or (font:find("Small") and 12 or 13), serif)
     text:SetTextColor(unpack(color or ivory))
     text:SetText(value)
     return text
 end
 
-local function gradient(parent, layer, left, right)
-    local texture = parent:CreateTexture(nil, layer)
+local function gradient(parent, layer, left, right, direction, depth)
+    local texture = parent:CreateTexture(nil, layer, nil, depth or 0)
     texture:SetAllPoints()
-    texture:SetColorTexture(1, 1, 1)
-    texture:SetGradient("HORIZONTAL", CreateColor(unpack(left)), CreateColor(unpack(right)))
+    texture:SetTexture(solid)
+    texture:SetGradient(direction or "HORIZONTAL", CreateColor(unpack(left)), CreateColor(unpack(right)))
     return texture
+end
+
+-- Keep the bindings and the corner engraving at their original proportions.
+local function bind(frame)
+    local cut = {0, .215, .785, 1}
+    local x = {0, 54, JOURNAL_WIDTH-54, JOURNAL_WIDTH}
+    local y = {0, 54, JOURNAL_HEIGHT-54, JOURNAL_HEIGHT}
+    for i = 1, 3 do
+        for j = 1, 3 do
+            local piece = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+            piece:SetPoint("TOPLEFT", x[i], -y[j])
+            piece:SetSize(x[i+1]-x[i], y[j+1]-y[j])
+            piece:SetTexture(art .. "Binding")
+            piece:SetTexCoord(cut[i], cut[i+1], cut[j], cut[j+1])
+            piece:SetVertexColor(.75, .70, .64)
+        end
+    end
+    local jewel = frame:CreateTexture(nil, "BORDER")
+    jewel:SetPoint("BOTTOM", 0, 1)
+    jewel:SetSize(14, 14)
+    jewel:SetTexture(art .. "Binding")
+    jewel:SetTexCoord(.006, .079, .006, .079)
+    jewel:SetVertexColor(.82, .76, .68)
 end
 
 local function panel(parent, width, height, x, y, border)
     local container = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     container:SetSize(width, height)
     container:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    container:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 11,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
-    })
-    container:SetBackdropColor(0.065, 0.040, 0.025, 0.96)
-    container:SetBackdropBorderColor(unpack(border or {0.43, 0.29, 0.14, 0.88}))
+    container:SetBackdrop(backdrop)
+    container:SetBackdropColor(.084, .062, .069, .99)
+    container:SetBackdropBorderColor(unpack(border or {.51, .38, .23, .62}))
     return container
 end
 
@@ -61,15 +97,30 @@ local function control(parent, width, height, x, y, value, handler, leftAligned,
     button:SetSize(width, height)
     button:SetPoint("TOPLEFT", x, y)
 
-    local base = accented and {0.36, 0.21, 0.08, 0.96} or {0.18, 0.103, 0.057, 0.88}
-    button.background = gradient(button, "BACKGROUND", base, {0.14, 0.079, 0.04, 0.72})
-    button.active = gradient(button, "ARTWORK", {0.50, 0.29, 0.105, 0.92}, {0.21, 0.12, 0.055, 0.75})
+    local base = accented and {.38,.20,.083,1} or {.15,.107,.099,1}
+    local fill = accented and {.24,.115,.052,1} or {.108,.079,.082,1}
+    button.background = gradient(button, "BACKGROUND", fill, base, "VERTICAL")
+    button.active = gradient(button, "ARTWORK", {.35,.211,.106,1}, {.19,.111,.089,1})
     button.active:Hide()
-
+    local tick = button:CreateTexture(nil, "ARTWORK", nil, 1)
+    tick:SetPoint("TOPLEFT", 0, 0)
+    tick:SetSize(2, height)
+    tick:SetColorTexture(unpack(gold))
+    tick:Hide()
+    function button:SetSelected(on)
+        self.active:SetShown(on)
+        tick:SetShown(on)
+        self.text:SetTextColor(unpack(on and gold or ivory))
+    end
+    if accented then
+        line(button, 0, 0, width)
+        line(button, 0, 1-height, width)
+    end
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetAllPoints()
-    highlight:SetColorTexture(1, 0.76, 0.42, 0.12)
-    button.text = label(button, "GameFontNormal", value, accented and gold or ivory)
+    highlight:SetColorTexture(1, .77, .44, .09)
+    button.text = label(button, "GameFontNormal", value, accented and gold or ivory,
+        accented and 16 or 13, accented)
     if leftAligned then
         button.text:SetPoint("LEFT", 31, 0)
         button.text:SetPoint("RIGHT", -16, 0)
@@ -172,7 +223,9 @@ local function stopEmoteDrag(drop)
     dragIcon:Hide()
     if not drop then return end
 
-    for _, targets in ipairs({barSlots, slots}) do
+    for _, targets in ipairs({slots, barSlots}) do
+        -- The journal sits above the floating bar. A covered slot is not a drop target.
+        if targets == barSlots and frame:IsShown() and frame:IsMouseOver() then return end
         for index, slot in ipairs(targets) do
             if slot:IsVisible() and slot:IsMouseOver() then
                 assignSlot(index, entry.token)
@@ -195,15 +248,15 @@ local function updatePage()
             button.icon:SetTexture(entry.icon)
             button.text:SetText(entry.command)
             button.star:SetShown(addon.db.favorites[entry.token] == true)
-            button.active:SetShown(entry == selected)
+            button:SetSelected(entry == selected)
         end
     end
     pageText:SetText(count > 0 and L.result:format(page, pageCount) or "")
     previous:SetShown(page > 1)
     nextPage:SetShown(page < pageCount)
     emptyText:SetShown(count == 0)
-    for id, button in pairs(categories) do button.active:SetShown(id == group) end
-    for id, button in pairs(typeTabs) do button.active:SetShown(id == kind) end
+    for id, button in pairs(categories) do button:SetSelected(id == group) end
+    for id, button in pairs(typeTabs) do button:SetSelected(id == kind) end
 end
 
 local function refreshList()
@@ -222,27 +275,36 @@ local function makeHeader()
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart", function() frame:StartMoving() end)
     header:SetScript("OnDragStop", function() frame:StopMovingOrSizing() end)
-    local badge = header:CreateTexture(nil, "ARTWORK")
-    badge:SetSize(40, 40)
-    badge:SetPoint("LEFT", 14, 0)
-    badge:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
-    local ring = header:CreateTexture(nil, "OVERLAY")
-    ring:SetPoint("CENTER", badge)
-    ring:SetSize(54, 54)
-    ring:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-    ring:SetVertexColor(0.87, 0.64, 0.35)
-    local title = label(header, "GameFontNormalLarge", addon.title, gold)
-    title:SetPoint("LEFT", badge, "RIGHT", 13, 0)
-    local face = title:GetFont()
-    title:SetFont(face, 25, "OUTLINE")
+    local scene = header:CreateTexture(nil, "ARTWORK")
+    scene:SetPoint("TOPLEFT", 1, -1)
+    scene:SetPoint("BOTTOMRIGHT", -1, 1)
+    scene:SetTexture(art .. "Tavern")
+    scene:SetTexCoord(0, 1, .29, .414)
+    scene:SetVertexColor(.73, .67, .70)
+    gradient(header, "ARTWORK", {.045,.029,.045,.98}, {.05,.031,.044,.08}, nil, 1)
+    local badge = header:CreateTexture(nil, "OVERLAY")
+    badge:SetSize(48, 48)
+    badge:SetPoint("LEFT", 11, 0)
+    badge:SetTexture(art .. "Sign")
+    local title = label(header, "GameFontNormalLarge", addon.title, gold, 27, true)
+    title:SetPoint("LEFT", badge, "RIGHT", 12, 8)
+    local subtitle = label(header, "GameFontHighlightSmall", L.journal, ivory, 12)
+    subtitle:SetPoint("LEFT", badge, "RIGHT", 13, -13)
 
-    search = CreateFrame("EditBox", nil, header, "InputBoxTemplate")
-    search:SetSize(222, 26)
-    search:SetPoint("RIGHT", -54, 0)
+    search = CreateFrame("EditBox", nil, header, "BackdropTemplate")
+    search:SetBackdrop(backdrop)
+    search:SetBackdropColor(.045, .031, .039, .96)
+    search:SetBackdropBorderColor(.61, .46, .26, .86)
+    search:SetFontObject(GameFontHighlight)
+    bookFont(search, 13)
+    search:SetTextColor(unpack(ivory))
+    search:SetTextInsets(10, 10, 0, 0)
+    search:SetSize(222, 28)
+    search:SetPoint("RIGHT", -52, 0)
     search:SetAutoFocus(false)
     search:SetMaxLetters(80)
     local placeholder = label(search, "GameFontHighlightSmall", L.search, muted)
-    placeholder:SetPoint("LEFT", 5, 0)
+    placeholder:SetPoint("LEFT", 10, 0)
     search:SetScript("OnTextChanged", function(self)
         placeholder:SetShown(self:GetText() == "")
         page = 1
@@ -251,8 +313,10 @@ local function makeHeader()
     search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
 
-    local close = CreateFrame("Button", nil, header, "UIPanelCloseButton")
-    close:SetPoint("RIGHT", -7, 0)
+    local close = control(header, 26, 26, header:GetWidth()-38, -18, "×", nil)
+    bookFont(close.text, 20)
+    close.text:SetTextColor(unpack(gold))
+    close:SetHitRectInsets(-3, -3, -3, -3)
     close:SetScript("OnClick", function() frame:Hide() end)
 end
 
@@ -268,6 +332,8 @@ local function makeCategories()
             search:SetText("")
             refreshList()
         end, true)
+        button.text:SetPoint("RIGHT", -5, 0)
+        bookFont(button.text, 12)
         icon(button, 18, icons[id])
         categories[id] = button
     end
@@ -281,14 +347,16 @@ local function makeList()
         if delta > 0 then page = math.max(1, page - 1) else page = page + 1 end
         updatePage()
     end)
+    local tabX, tabWidth = {10, 55, 139}, {43, 82, 82}
     for index, id in ipairs({"all", "animated", "text"}) do
-        typeTabs[id] = control(list, 69, 27, 10 + (index - 1) * 71, -10, L.types[id], function()
+        typeTabs[id] = control(list, tabWidth[index], 27, tabX[index], -10, L.types[id], function()
             kind, page = id, 1
             if group == "suggested" and id ~= "all" then group = "all" end
             search:ClearFocus()
             refreshList()
         end)
         typeTabs[id].text:SetFontObject(GameFontNormalSmall)
+        bookFont(typeTabs[id].text, 12)
     end
     for index = 1, PAGE_SIZE do
         local button = control(list, 211, 32, 10, -44 - (index - 1) * 35, "", function(self)
@@ -331,19 +399,21 @@ end
 
 local function makePreview()
     local pane = panel(frame, 342, BODY_HEIGHT, 411, -83, {0.65, 0.42, 0.21, 1})
-    local heading = label(pane, "GameFontNormalSmall", L.preview, gold)
+    local heading = label(pane, "GameFontNormalSmall", L.preview, gold, 15, true)
     heading:SetPoint("TOPLEFT", 15, -14)
-    previewTitle = label(pane, "GameFontNormalLarge", "", ivory)
+    previewTitle = label(pane, "GameFontNormalLarge", "", ivory, 19)
     previewTitle:SetPoint("TOPLEFT", 15, -34)
     previewTitle:SetPoint("RIGHT", -15, 0)
     previewTitle:SetJustifyH("LEFT")
     previewTitle:SetWordWrap(false)
 
     local stage = panel(pane, 314, 255, 14, -62)
-    local light = gradient(stage, "BACKGROUND", {0.08, 0.052, 0.032, 1}, {0.22, 0.125, 0.070, 1})
-    light:ClearAllPoints()
-    light:SetPoint("TOPLEFT", 3, -3)
-    light:SetPoint("BOTTOMRIGHT", -3, 3)
+    local light = stage:CreateTexture(nil, "ARTWORK")
+    light:SetPoint("TOPLEFT", 1, -1)
+    light:SetPoint("BOTTOMRIGHT", -1, 1)
+    light:SetTexture(art .. "Tavern")
+    light:SetTexCoord(.09, .91, 0, 1)
+    light:SetVertexColor(.49, .43, .49)
 
     model = CreateFrame("PlayerModel", nil, stage)
     model:SetPoint("TOPLEFT", 5, -5)
@@ -387,7 +457,8 @@ local function makePreview()
     previewText:SetPoint("TOPLEFT", 15, -373)
     previewText:SetWidth(312)
     previewText:SetJustifyH("LEFT")
-    previewText:SetSpacing(4)
+    previewText:SetSpacing(3)
+    previewText:SetMaxLines(2)
 
     favoriteButton = control(pane, 312, 24, 15, -417, L.favorite, function()
         if not selected then return end
@@ -402,7 +473,7 @@ end
 
 local function makeSlots()
     local strip = panel(frame, JOURNAL_WIDTH - 22, 97, 11, -578, {0.56, 0.36, 0.18, 1})
-    local title = label(strip, "GameFontNormal", L.quick, gold)
+    local title = label(strip, "GameFontNormal", L.quick, gold, 16, true)
     title:SetPoint("LEFT", 13, 0)
     local columns = 4
     for index = 1, addon.QUICK_SLOT_COUNT do
@@ -475,8 +546,13 @@ local function makeHotbar()
         end)
         slot:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         slot.icon = icon(slot, 34, nil, 2)
+        slot.icon:SetDrawLayer("ARTWORK", 2)
+        local counter = slot:CreateTexture(nil, "ARTWORK", nil, 3)
+        counter:SetSize(14, 15)
+        counter:SetPoint("BOTTOMRIGHT", -1, 1)
+        counter:SetColorTexture(.045, .032, .043, .91)
         local digit = label(slot, "GameFontNormalSmall", tostring(index), ivory)
-        digit:SetPoint("BOTTOMRIGHT", -3, 2)
+        digit:SetPoint("CENTER", counter, "CENTER", 0, 0)
         barSlots[index] = slot
         tooltip(slot, function()
             local entry = addon.byToken[addon.db.slots[index]]
@@ -498,7 +574,7 @@ local function makeMinimapButton()
     button:SetSize(30, 30)
     button:SetPoint("CENTER", Minimap, "LEFT", 0, -18)
     button:SetFrameLevel(Minimap:GetFrameLevel() + 8)
-    local badge = icon(button, 22, icons.all, 4)
+    local badge = icon(button, 22, art .. "Sign", 4)
     local border = button:CreateTexture(nil, "OVERLAY")
     border:SetPoint("CENTER", badge)
     border:SetSize(36, 36)
@@ -524,13 +600,7 @@ local function build()
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:SetFrameStrata("DIALOG")
-    frame:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border", edgeSize = 25,
-        insets = { left = 6, right = 6, top = 6, bottom = 6 },
-    })
-    frame:SetBackdropColor(0.27, 0.18, 0.11, 1)
-    frame:SetBackdropBorderColor(0.84, 0.65, 0.38, 1)
+    bind(frame)
     UISpecialFrames[#UISpecialFrames + 1] = "EmoterJournal"
 
     makeHeader()
@@ -542,6 +612,8 @@ local function build()
     frame:SetScript("OnShow", function(self)
         fitJournal()
         self:RegisterEvent("PLAYER_TARGET_CHANGED")
+        self:RegisterEvent("UI_SCALE_CHANGED")
+        self:RegisterEvent("DISPLAY_SIZE_CHANGED")
         model.ready = false
         model:SetUnit("player")
         updateSlots()
@@ -550,12 +622,18 @@ local function build()
     frame:SetScript("OnHide", function(self)
         stopEmoteDrag(false)
         self:UnregisterEvent("PLAYER_TARGET_CHANGED")
+        self:UnregisterEvent("UI_SCALE_CHANGED")
+        self:UnregisterEvent("DISPLAY_SIZE_CHANGED")
         search:ClearFocus()
         model:ClearModel()
         model.ready = false
     end)
-    frame:SetScript("OnEvent", function()
-        if group == "suggested" and search:GetText() == "" then
+    frame:SetScript("OnEvent", function(_, event)
+        if event ~= "PLAYER_TARGET_CHANGED" then
+            fitJournal()
+            return
+        end
+        if group == "suggested" and addon:SearchTerm(search:GetText()) == "" then
             page = 1
             refreshList()
         else

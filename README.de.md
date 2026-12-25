@@ -1,6 +1,6 @@
 # Tavern Signs
 
-Ein Gestenbuch für WoW Retail 12.1.5 und WoW Forever 1.60.1. Die Oberfläche folgt der Spracheinstellung für Deutsch und Englisch. Die Emote-Befehle stammen immer aus dem installierten Spielclient.
+Ein Gestenbuch für WoW Retail 12.1.7 und WoW Forever 1.60.1. Die Oberfläche folgt der Spracheinstellung für Deutsch und Englisch. Die Emote-Befehle stammen immer aus dem installierten Spielclient.
 
 ## Benutzung
 
@@ -23,6 +23,12 @@ WoW zuerst beenden. Um Favoriten und Schnellplätze zu übernehmen, kopiere `Emo
 
 ## Blizzard-Quellen
 
-- Retail und Forever führen Emotes über `C_ChatInfo.PerformEmote` aus. Emoter verwendet wie Blizzards Chatmenü den nativen Emote-Token und überlässt die Zielauflösung dem Spiel. [Retail-Chatmenü](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatFrameMenuButton.lua) · [Forever-Chatmenü](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatFrameMenuButton.lua)
-- Der Katalog übernimmt Token und lokalisierte Aliase aus denselben Client-Globals wie Blizzards Chatparser. [Retail](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua) · [Forever](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommandsRegistry.lua)
+- Retail und Forever führen Emotes über `C_ChatInfo.PerformEmote` aus. Tavern Signs verwendet wie Blizzards Chatmenü den nativen Emote-Token und überlässt die Zielauflösung dem Spiel. [Retail-Chatmenü](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatFrameMenuButton.lua) · [Forever-Chatmenü](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Mainline/ChatFrameMenuButton.lua)
+- Der Katalog übernimmt Token und lokalisierte Aliase aus denselben Client-Globals wie Blizzards Chatparser. [Retail](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua) · [Forever](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua)
 - Die Animationen stammen aus den Clienttabellen [EmotesText](https://wago.tools/db2/EmotesText) und [Emotes](https://wago.tools/db2/Emotes). Die Unterschiede zwischen Retail und Forever sind in der Addon-Datendatei erfasst.
+
+## Downloads und Lizenz
+
+Die aktuellen ZIPs für Retail und Forever findest du auf [CurseForge](https://www.curseforge.com/wow/addons/tavern-signs/files) und bei den [GitHub Releases](https://github.com/SynCryTV/TavernSigns/releases/latest). Die Änderungen stehen im [Changelog](CHANGELOG.md).
+
+Tavern Signs steht unter der [MIT-Lizenz](LICENSE). Für die Schriftarten [Alegreya SC](TavernSigns/Art/alegreyasc-OFL.txt) und [Lato](TavernSigns/Art/lato-OFL.txt) gilt jeweils die SIL Open Font License.

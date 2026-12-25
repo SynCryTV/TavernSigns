@@ -1,6 +1,6 @@
 local _, addon = ...
 
--- AnimationData IDs joined from EmotesText and Emotes for Retail 12.1.5 and Forever 1.60.1.
+-- AnimationData IDs joined from EmotesText and Emotes for Retail 12.1.7 and Forever 1.60.1.
 
 -- Sit, sleep, stand and kneel are stance commands and use their equivalent model animations.
 
